@@ -1,1 +1,4 @@
-# Projet d'administration réseau, mission 1
+Projet d'administration réseau, première mission:
+-Serveur DNS
+-Serveur web statique
+-Serveur web dynamique
