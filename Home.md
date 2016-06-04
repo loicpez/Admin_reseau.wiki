@@ -28,6 +28,9 @@ Pour finir il a fallu insérer des données dans la base de donnée via la comma
 
 -u reprend le nom d'utilisateur, -h l'hote sur lequel on exporte les données(ici ce sera l'ip de notre container docker) et -p représente le nom de la base de donnée. A la suite de cette commande il faudra insérer son mot de passe.
 Il ne reste plus qu'à insérer dans le répertoire /var/www/html des scripts HTML et PHP pour l'affichage des données.
+une commande bien utile pour ce genre de container sans OS est de pouvoir rentrer dans celui-ci (la commande équivaut à docker attach mais pour des container ne disposant pas d'OS).
+
+    sudo docker exec -i -t "nom container" /bin/bash
 
 # VOIP
 
@@ -167,6 +170,17 @@ Et pour finir on déclarera le mail, on commence par faire un Ressource-Record d
     mail.wt15.ephec-ti.be.     IN   A   51.255.42.254
     wt15.ephec-ti.be.     IN   MX  10 mail.wt15.ephec-ti.be.
 
+###named.conf.options 
+Le plus important à retenir est que notre serveur DNS primaire va aussi jouer le rôle de serveur récursif, la commande allow-recursion indique l'ip pour laquelle le serveur accepte de faire la récursion.
+
+    options {
+            directory "/var/cache/bind";
+            dnssec-validation auto;
+            auth-nxdomain no;    # conform to RFC1035
+            listen-on-v6 { any; };
+            listen-on { any;};
+            allow-recursion{51.255.40.21;};
+    };
 
 ###commandes de vérification 
 doit renvoyer l'adresse ip du résolveur avec comme serveur-dns l'ip de celui qu'on a configuré 
