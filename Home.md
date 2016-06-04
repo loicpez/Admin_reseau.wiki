@@ -107,10 +107,10 @@ Et pour finir on déclarera le mail, on commence par faire un Ressource-Record d
  
 ![dns](https://github.com/loicpez/Admin_reseau/blob/master/IMG-WIKI/img-wiki-DNS.png)
 
-##commande vérification 
-dig -x www.wt15.ephec-ti.be -> doit renvoyer l'adresse ip du résolveur avec comme serveur-dns l'ip de celui qu'on a configuré 
-named-checkconf /etc/bind/named.conf -> vérifie la syntaxe fichier de conf
-named-checkzone wt15.ephec-ti.be /etc/bind/zones.wt15.ephec-ti.be -> vérifie la syntaxe du fichier de zone avec en premier paramètre le nom du domaine et en deuxième l'emplacement du fichier de zone 
+###commandes de vérification 
+    dig -x www.wt15.ephec-ti.be -> doit renvoyer l'adresse ip du résolveur avec comme serveur-dns l'ip de celui qu'on a configuré 
+    named-checkconf /etc/bind/named.conf -> vérifie la syntaxe fichier de conf
+    named-checkzone wt15.ephec-ti.be /etc/bind/zones.wt15.ephec-ti.be -> vérifie la syntaxe du fichier de zone avec en premier paramètre le nom du domaine et en deuxième l'emplacement du fichier de zone 
 
 #Reverse-Proxy
 il aura un rôle de gare de triage, les clients vont lui envoyer des requêtes pour obtenir une page web à partir d'un nom de domaine bien précis, et celui-ci va transmettre les requètes sur l'IP/port correspondant.Attention la syntaxe utilisé ici est réservé pour nginx, un service apache aura une syntaxe différente par exemple.
