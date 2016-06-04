@@ -122,8 +122,10 @@ Et pour finir on déclarera le mail, on commence par faire un Ressource-Record d
 ###commandes de vérification 
 doit renvoyer l'adresse ip du résolveur avec comme serveur-dns l'ip de celui qu'on a configuré 
     dig -x www.wt15.ephec-ti.be 
+
 vérifie la syntaxe fichier de conf
     named-checkconf /etc/bind/named.conf
+
 vérifie la syntaxe du fichier de zone avec en premier paramètre le nom du domaine et en deuxième l'emplacement du fichier de zone 
     named-checkzone wt15.ephec-ti.be /etc/bind/zones.wt15.ephec-ti.be 
 
