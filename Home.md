@@ -17,11 +17,11 @@ quand tout les bon paramètres ont été insérés, il a fallu le build :
 
      docker build -t="webserver1" .
 
-ensuite on a lancé un container via l'image, ou a monté un volume permettant au dossier /var/www/html de notre serveur : 
+ensuite on a exécuté le run : 
 
     docker run -p 8080:80 -v /var/www/html:/usr/share/nginx/www --name webserver1 -d webserver1
 
-
+dans cette commande run, nous montons un volume partagé avec le container et son hôte. Le dossier /var/www/html du vps contiendra alors le fichier index.php qui sera chargé par défaut.
     
 
 # VOIP
