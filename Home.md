@@ -154,9 +154,9 @@ make certificate # or install existing certificates server.key and server.crt
 make run
 To later stop, start and remove containers, you can use:
 
-make stop
-make start
-make rm
+    make stop
+    make start
+    make rm
 
 ###System Configuration
 
