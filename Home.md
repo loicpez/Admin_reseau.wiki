@@ -41,31 +41,28 @@ Le template permettra de déterminer tout les options communes entre les utilisa
     secret=secret
     context = secretary
 
-## extensions.conf // le fichier principal d'asterisk, ce sera le fichier qui détermina que faire lors d'un appel d'un utilisateur 
+#### extensions.conf 
+C'est le fichier de configuration principal d'asterisk, il détermina que faire lors d'un appel d'un utilisateur. 
 Dans l'exemple si dessous,lorsqu'un utilisateur héritant du contexte work va taper le numéro 6xxx (que se soit 6001,6002...) il appellera => Dial() le numéro SIP correspondant => SI/{EXTEN} et si après 20 seconde personne ne décroche , il passera à l'étape 2 ou il tombera sur la boite mail de l'utilisateur en question => VoiceMail(${EXTEN}@work) ayant comme contexte work dans ce cas précis.
-[work]
-include => comptable
 
-exten => _6XXX,1,Dial(SIP/${EXTEN},20)
-exten => _6XXX,2,VoiceMail(${EXTEN}@work)
+    [work]
+    include => comptable
 
-exten => _8000,1,Dial(SIP/${EXTEN},10,tT)
-exten => _8000,3,VoiceMail(${EXTEN}@secretary)
+    exten => _6XXX,1,Dial(SIP/${EXTEN},20)
+    exten => _6XXX,2,VoiceMail(${EXTEN}@work)
 
-// la composition du numéro 600 va se retrouver sur la boite mail de l'utilisateur établissant l'appel.
+    exten => _8000,1,Dial(SIP/${EXTEN},10,tT)
+    exten => _8000,3,VoiceMail(${EXTEN}@secretary)
+ 
+    // la composition du numéro 600 va se retrouver sur la boite mail de l'utilisateur établissant l'appel.
 
-exten => 600,1,VoiceMailMain(${CALLERID(num)}@work,s)
+    exten => 600,1,VoiceMailMain(${CALLERID(num)}@work,s)
 
-// dans ce cas de figure la composition du numéro 7000 va appeller le numéro 6201 et 6202
+    // dans ce cas de figure la composition du numéro 7000 va appeller le numéro 6201 et 6202
 
-exten => _7000,1,Dial(SIP/6201&SIP/6202,20)
-exten => _7000,2,VoiceMail(${EXTEN}@work)
+    exten => _7000,1,Dial(SIP/6201&SIP/6202,20)
+    exten => _7000,2,VoiceMail(${EXTEN}@work)
 
-##demarrage du service
-/etc/init.d/asterisk start
-
-##mode debug
-asterisk -cvvvvvvvvvvr
 
 
 
