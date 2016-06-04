@@ -86,25 +86,26 @@ get 'chemin ¥nom_fichier'= récupérer un fichier
 
 #DNS
 
-##commande docker run
-docker run -tdi --name srv_dns -p 54:54 /udp -p 80:80 /tcp ubuntu
+####commande docker run
 
-##named.conf.local
-ici on déterminera sur quel fichier de zone le serveur DNS SOA aura autorité, dans ce cas le fichier sera zone.wt15.ephec-ti.be
+    docker run -tdi --name srv_dns -p 54:54 /udp -p 80:80 /tcp ubuntu
 
-zone "wt15.ephec-ti.be" IN {
-type master;
-file "/etc/bind/zone.wt15.ephec-ti.be";
-};
+####named.conf.local
+Ici, on déterminera sur quel fichier de zone le serveur DNS SOA aura autorité. Dans ce cas-ci, le fichier sera zone.wt15.ephec-ti.be
 
-##zone.wt15.ephec-ti.be
- Tout d'abord on va déclarer le nom de domaine $ORIGIN wt15.ephec-ti.be. (ne pas oublié le . a la fin, tres important)
- le serveur SOA dans notre cas ici sera server-dns (qui sera suivi du nom de domaine),  
+    zone "wt15.ephec-ti.be" IN {
+    type master;
+    file "/etc/bind/zone.wt15.ephec-ti.be";
+    };
+
+####zone.wt15.ephec-ti.be
+Tout d'abord on va déclarer le nom de domaine $ORIGIN wt15.ephec-ti.be. (ne pas oublié le . a la fin, tres important)
+le serveur SOA dans notre cas ici sera server-dns (qui sera suivi du nom de domaine),  
 On va ensuite s'attaquer au Ressource-Record, toujours commencer par la déclaration du NS (=> @ IN NS server-dns.wt15.ephec-ti.be) pour ensuite lui attacher un glue record (=> server-dns IN  A 51.255.42.240 )
 Après on s'attaquera aux machines héritant du nom de domaine, www B2B et intra étant des serveurs web, on va d'abord rediriger les requêtes vers le reverse proxy étant sur le même serveur que le DNS d'ou l'utilisation d'un CNAME (www     IN CNAME server-dns équivaudra à www IN  A 51.255.42.240)
 Et pour finir on déclarera le mail, on commence par faire un Ressource-Record de type A pour déterminer l'IP du mail pour ensuite mettre un RR de type MX pour le définir comme étant un mail.
  
-![](https://github.com/loicpez/Admin_reseau/blob/master/IMG-WIKI/img-wiki-DNS.png)
+![dns](https://github.com/loicpez/Admin_reseau/blob/master/IMG-WIKI/img-wiki-DNS.png)
 
 ##commande vérification 
 dig -x www.wt15.ephec-ti.be -> doit renvoyer l'adresse ip du résolveur avec comme serveur-dns l'ip de celui qu'on a configuré 
