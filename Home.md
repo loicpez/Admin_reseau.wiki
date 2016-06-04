@@ -123,3 +123,45 @@ la syntaxe des fichiers dans conf.d étant assez lourde, je n'expliquerai pas d'
 Dans le cas ou le client cherche la page du site b2b.wt15.ephec-ti.be, le reverse proxy va transmettre la requête au serveur ayant l'ip 51.255.40.21 sur le port 8080.L'option Listen 80 déterminera sur quel port le reverse doit écouter.
 Dans le cas d'intra.wt15.ephec-ti.be seul le terminal ayant l'ip 193.190.65.65 pourra s'y connecter les autres n'y auront pas accès.
 ![](https://github.com/loicpez/Admin_reseau/blob/mission1/fich_reverse.png)
+
+
+###MAIL
+
+##PEPS
+
+Installation guide
+The deployment of a single PEPS server is made easy with Docker. You should have your server up and running in 30 minutes. PEPS uses technologies that can scale up, but this will require some more work or you can contact our company.
+
+Docker containers
+
+First install Docker on your server. If you are new to Docker, you can use Docker-ready linux instances at DigitalOcean or similar services. You must have at least 2 Gb RAM for your PEPS instance.
+
+To build the Docker containers and run on a Docker instance, just type:
+
+# Just in case, install make
+apt-get install make
+# Clone the repository
+git clone https://github.com/MLstate/PEPS
+cd PEPS
+
+# Configure your domain name
+echo YOUR_DOMAIN_NAME > domain
+
+# Build the containers
+make build
+make certificate # or install existing certificates server.key and server.crt
+# Run the containers
+make run
+To later stop, start and remove containers, you can use:
+
+make stop
+make start
+make rm
+System Configuration
+
+PEPS runs by default using HTTPS. The only major pre-requisites are that you should have installed server.crt and server.key in the $(PEPS_ETC) directory (by default /etc/peps) which is shared by several containers. If you want to start quickly with a self-signed certificate, type:
+
+make certificate
+before running make run.
+
+Note that the same certificates are used for the HTTPS server and the SMTPS services.
