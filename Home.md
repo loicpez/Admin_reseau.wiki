@@ -166,3 +166,8 @@ make certificate
 before running make run.
 
 Note that the same certificates are used for the HTTPS server and the SMTPS services.
+
+##Sources
+
+Info sur PEPS : http://in-peps.tumblr.com/
+Github : https://github.com/wallix/PEPS
