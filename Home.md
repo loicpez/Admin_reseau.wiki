@@ -66,6 +66,8 @@ Dans l'exemple si dessous,lorsqu'un utilisateur héritant du contexte work va ta
 
 
 
+
+
 #SAMBA
 Serveur permettant le partage de fichier entre plusieurs entités, permet le partage de fichier entre machines Windows et Linux.
 tester si la syntaxte du fichier smb.conf est correct: testparm /etc/samba/smb.conf 
@@ -83,6 +85,11 @@ smbclient //51.255.42.254/comptable -U comptable_test = on se connectera au rép
 put 'chemin¥nom_fichier' = envoyer un fichier
 
 get 'chemin ¥nom_fichier'= récupérer un fichier
+
+
+
+
+
 
 #DNS
 
@@ -123,6 +130,11 @@ la syntaxe des fichiers dans conf.d étant assez lourde, je n'expliquerai pas d'
 Dans le cas ou le client cherche la page du site b2b.wt15.ephec-ti.be, le reverse proxy va transmettre la requête au serveur ayant l'ip 51.255.40.21 sur le port 8080.L'option Listen 80 déterminera sur quel port le reverse doit écouter.
 Dans le cas d'intra.wt15.ephec-ti.be seul le terminal ayant l'ip 193.190.65.65 pourra s'y connecter les autres n'y auront pas accès.
 ![](https://github.com/loicpez/Admin_reseau/blob/master/IMG-WIKI/img-wiki-reverse.png)
+
+
+
+
+
 
 #MAIL
 
