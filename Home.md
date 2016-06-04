@@ -14,7 +14,7 @@ https://doc.ubuntu-fr.org/asterisk
 
 #### commande run
 
-docker run --name deb_asterisk3 -p 5060:5060/tcp -p 5060:5060/udp -tdi asterisk/last
+    docker run --name deb_asterisk3 -p 5060:5060/tcp -p 5060:5060/udp -tdi asterisk/last
 
 
 #### users.conf 
@@ -74,17 +74,20 @@ tester si la syntaxte du fichier smb.conf est correct: testparm /etc/samba/smb.c
 
 Il faut disposer d'utilisateurs et de groupes existant pour la suite des commandes. dans notre cas il y aura trois utilisateurs employe_test, comptable_test, directeur_test ainsi que deux groupes employe et comptable ou directeur sera dans les deux groupes.
 
-chown root:employe /shared_files/employe = le groupe employe aura tout les droits sur le fichier employe
+le groupe employe aura tout les droits sur le fichier employe
 
-chmod 755 /shared_files/employe = droit necessaire sur le fichier employe pour écrire/lire
+    chown root:employe /shared_files/employe 
 
-smbpasswd -a comptable = integre l'utilisateur courant comptable comme utilisateur samba.
 
-smbclient //51.255.42.254/comptable -U comptable_test = on se connectera au répertoire comptable via l'user comptable_test
+    chmod 755 /shared_files/employe 
 
-put 'chemin¥nom_fichier' = envoyer un fichier
+    smbpasswd -a comptable = integre l'utilisateur courant comptable comme utilisateur samba.
 
-get 'chemin ¥nom_fichier'= récupérer un fichier
+    smbclient //51.255.42.254/comptable -U comptable_test = on se connectera au répertoire comptable via l'user comptable_test
+
+    put 'chemin¥nom_fichier' = envoyer un fichier
+
+    get 'chemin ¥nom_fichier'récupérer un fichier
 
 
 
@@ -121,12 +124,15 @@ Et pour finir on déclarera le mail, on commence par faire un Ressource-Record d
 
 ###commandes de vérification 
 doit renvoyer l'adresse ip du résolveur avec comme serveur-dns l'ip de celui qu'on a configuré 
+
     dig -x www.wt15.ephec-ti.be 
 
 vérifie la syntaxe fichier de conf
+
     named-checkconf /etc/bind/named.conf
 
 vérifie la syntaxe du fichier de zone avec en premier paramètre le nom du domaine et en deuxième l'emplacement du fichier de zone 
+
     named-checkzone wt15.ephec-ti.be /etc/bind/zones.wt15.ephec-ti.be 
 
 
