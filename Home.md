@@ -8,36 +8,38 @@
 
 # VOIP
 
-## doc ubuntu
+#### doc ubuntu
 
 https://doc.ubuntu-fr.org/asterisk
 
-##commande pour runner l'image asterisk/last
+####commande run
 
 docker run --name deb_asterisk3 -p 5060:5060/tcp -p 5060:5060/udp -tdi asterisk/last
 
 
-##users.conf // fichier comprenant l'ensemble des utilisateurs 
+####users.conf 
+Fichier comprenant l'ensemble des utilisateurs 
 Le template permettra de déterminer tout les options communes entre les utilisateurs, le contexte sera repris dans le fichier extensions.conf qu'on parlera par la suite, le chiffre (pas nécesseraiment un nombre mais c'est conseillé) entre crochet sera le numéro de l'utilsateur en question.
-[template](!)
-type=friend
-dtmfmode=rfc2833
-disallow=all
-allow=ulaw
+    
+    [template](!)
+    type=friend
+    dtmfmode=rfc2833
+    disallow=all
+    allow=ulaw
 
-[6001](template)
-host= dynamic
-fullname = ouvrier-test
-username = ouvrier-test
-secret=secret
-context = work
+    [6001](template)
+    host= dynamic
+    fullname = ouvrier-test
+    username = ouvrier-test
+    secret=secret
+    context = work
 
-[8000](template)
-host=dynamic
-fullname = secretaire-test
-username = secretaire-test
-secret=secret
-context = secretary
+    [8000](template)
+    host=dynamic
+    fullname = secretaire-test
+    username = secretaire-test
+    secret=secret
+    context = secretary
 
 ## extensions.conf // le fichier principal d'asterisk, ce sera le fichier qui détermina que faire lors d'un appel d'un utilisateur 
 Dans l'exemple si dessous,lorsqu'un utilisateur héritant du contexte work va taper le numéro 6xxx (que se soit 6001,6002...) il appellera => Dial() le numéro SIP correspondant => SI/{EXTEN} et si après 20 seconde personne ne décroche , il passera à l'étape 2 ou il tombera sur la boite mail de l'utilisateur en question => VoiceMail(${EXTEN}@work) ayant comme contexte work dans ce cas précis.
