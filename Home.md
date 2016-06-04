@@ -12,12 +12,12 @@
 
 https://doc.ubuntu-fr.org/asterisk
 
-####commande run
+#### commande run
 
 docker run --name deb_asterisk3 -p 5060:5060/tcp -p 5060:5060/udp -tdi asterisk/last
 
 
-####users.conf 
+#### users.conf 
 Fichier comprenant l'ensemble des utilisateurs 
 Le template permettra de déterminer tout les options communes entre les utilisateurs, le contexte sera repris dans le fichier extensions.conf qu'on parlera par la suite, le chiffre (pas nécesseraiment un nombre mais c'est conseillé) entre crochet sera le numéro de l'utilsateur en question.
     
@@ -93,7 +93,10 @@ get 'chemin ¥nom_fichier'= récupérer un fichier
 
 #DNS
 
-Pour notre serveur DNS, nous avons choisi d'utiliser bind9. https://wiki.debian.org/Bind9
+#### Doc Ubuntu
+
+Pour notre serveur DNS, nous avons choisi d'utiliser bind9. 
+https://doc.ubuntu-fr.org/bind9
 
 ####commande docker run
 
