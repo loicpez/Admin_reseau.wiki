@@ -132,26 +132,26 @@ Dans le cas d'intra.wt15.ephec-ti.be seul le terminal ayant l'ip 193.190.65.65 p
 ###Installation guide
 The deployment of a single PEPS server is made easy with Docker. You should have your server up and running in 30 minutes. PEPS uses technologies that can scale up, but this will require some more work or you can contact our company.
 
-Docker containers
+####Docker containers
 
 First install Docker on your server. If you are new to Docker, you can use Docker-ready linux instances at DigitalOcean or similar services. You must have at least 2 Gb RAM for your PEPS instance.
 
 To build the Docker containers and run on a Docker instance, just type:
 
 ### Just in case, install make
-apt-get install make
+    apt-get install make
 ### Clone the repository
-git clone https://github.com/MLstate/PEPS
-cd PEPS
+    git clone https://github.com/MLstate/PEPS
+    cd PEPS
 
 ### Configure your domain name
-echo YOUR_DOMAIN_NAME > domain
+    echo YOUR_DOMAIN_NAME > domain
 
 ### Build the containers
-make build
+    make build
 make certificate # or install existing certificates server.key and server.crt
 ### Run the containers
-make run
+    make run
 To later stop, start and remove containers, you can use:
 
     make stop
