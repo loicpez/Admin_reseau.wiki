@@ -125,7 +125,7 @@ Dans le cas d'intra.wt15.ephec-ti.be seul le terminal ayant l'ip 193.190.65.65 p
 ![](https://github.com/loicpez/Admin_reseau/blob/mission1/fich_reverse.png)
 
 
-###MAIL
+#MAIL
 
 ##PEPS
 
@@ -138,16 +138,16 @@ First install Docker on your server. If you are new to Docker, you can use Docke
 
 To build the Docker containers and run on a Docker instance, just type:
 
-# Just in case, install make
+### Just in case, install make
 apt-get install make
-# Clone the repository
+### Clone the repository
 git clone https://github.com/MLstate/PEPS
 cd PEPS
 
-# Configure your domain name
+### Configure your domain name
 echo YOUR_DOMAIN_NAME > domain
 
-# Build the containers
+### Build the containers
 make build
 make certificate # or install existing certificates server.key and server.crt
 # Run the containers
