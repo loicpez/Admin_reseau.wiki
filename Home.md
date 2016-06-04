@@ -156,19 +156,19 @@ First install Docker on your server. If you are new to Docker, you can use Docke
 
 To build the Docker containers and run on a Docker instance, just type:
 
-### Just in case, install make
+#### Just in case, install make
     apt-get install make
-### Clone the repository
+#### Clone the repository
     git clone https://github.com/MLstate/PEPS
     cd PEPS
 
-### Configure your domain name
+#### Configure your domain name
     echo YOUR_DOMAIN_NAME > domain
 
-### Build the containers
+#### Build the containers
     make build
 make certificate # or install existing certificates server.key and server.crt
-### Run the containers
+#### Run the containers
     make run
 To later stop, start and remove containers, you can use:
 
@@ -176,7 +176,7 @@ To later stop, start and remove containers, you can use:
     make start
     make rm
 
-###System Configuration
+####System Configuration
 
 PEPS runs by default using HTTPS. The only major pre-requisites are that you should have installed server.crt and server.key in the $(PEPS_ETC) directory (by default /etc/peps) which is shared by several containers. If you want to start quickly with a self-signed certificate, type:
 
@@ -185,7 +185,7 @@ before running make run.
 
 Note that the same certificates are used for the HTTPS server and the SMTPS services.
 
-##Sources
+####Sources
 
 Info sur PEPS : http://in-peps.tumblr.com/
 Github : https://github.com/wallix/PEPS
