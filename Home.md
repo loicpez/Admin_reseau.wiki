@@ -5,6 +5,22 @@
 
 ![architecture](http://img15.hostingpics.net/pics/256402domaineWT15schmas1.png)
 
+# Site WEB
+Pour ce qui est de la configuration d'un site web dynamique, il y a 3 services qui ont du être installé : 
+- un serveur nginx pour faire tourner le site
+- un service php afin de permettre a nginx de communiquer avec la base de donnée
+- un service wordpress installé directement sur le serveur 
+Autant Nous faciliter la vie, voici le lien d'un Dockerfile permettant de build une image préfaite pour l'environnement d'un site web dynamique :
+https://github.com/loicpez/Admin_reseau/blob/master/docker-wordpress-nginx/Dockerfile
+voici la commande du built : 
+
+    docker build -t="webserver1" .
+
+ensuite on a lancé un container via l'image  : 
+
+    docker run -p 8080:80 -v /var/www/html:/usr/share/nginx/www --name webserver1 -d webserver1
+
+Maintenant il a fallu restaurer wordpress
 
 # VOIP
 
@@ -82,13 +98,21 @@ le groupe employe aura tout les droits sur le fichier employe
 
     chmod 755 /shared_files/employe 
 
+ integre l'utilisateur courant comptable comme utilisateur samba.
 
     smbpasswd -a comptable
-    smbclient //51.255.42.254/comptable -U comptable_test = on se connectera au répertoire comptable via l'user comptable_test
 
-    put 'chemin¥nom_fichier' = envoyer un fichier
+on se connectera au répertoire comptable via l'user comptable_test
 
-    get 'chemin ¥nom_fichier'récupérer un fichier
+    smbclient //51.255.42.254/comptable -U comptable_test 
+
+envoyer un fichier sur le serveur de partage 
+
+    put 'chemin¥nom_fichier' 
+
+récupérer un fichier sur le serveur de partage
+
+    get 'chemin ¥nom_fichier'
 
 
 
@@ -121,7 +145,21 @@ On va ensuite s'attaquer au Ressource-Record, toujours commencer par la déclara
 Après on s'attaquera aux machines héritant du nom de domaine, www B2B et intra étant des serveurs web, on va d'abord rediriger les requêtes vers le reverse proxy étant sur le même serveur que le DNS d'ou l'utilisation d'un CNAME (www     IN CNAME server-dns équivaudra à www IN  A 51.255.42.240)
 Et pour finir on déclarera le mail, on commence par faire un Ressource-Record de type A pour déterminer l'IP du mail pour ensuite mettre un RR de type MX pour le définir comme étant un mail.
  
-![dns](https://github.com/loicpez/Admin_reseau/blob/master/IMG-WIKI/img-wiki-DNS.png)
+    $ORIGIN wt15.ephec-ti.be.
+    @      IN     SOA   server-dns.wt15.ephec-ti.be. aymericb27.hotmail.com. (
+                2016030915
+                21600
+                3600
+                604800
+                3600 )
+    @     IN     NS    server-dns.wt15.ephec-ti.be.
+    server-dns IN  A     51.255.42.240
+    www     IN     CNAME  server-dns
+    b2b     IN     CNAME  server-dns
+    intra   IN     CNAME  server-dns
+    mail.wt15.ephec-ti.be.     IN   A   51.255.42.254
+    wt15.ephec-ti.be.     IN   MX  10 mail.wt15.ephec-ti.be.
+
 
 ###commandes de vérification 
 doit renvoyer l'adresse ip du résolveur avec comme serveur-dns l'ip de celui qu'on a configuré 
@@ -148,11 +186,32 @@ http{
 la syntaxe des fichiers dans conf.d étant assez lourde, je n'expliquerai pas d'avantage. Passons plutôt aux fichiers se trouvant dans le répertoire sites/enabled (pour ma part j'ai juste modifié le fichier default).
 Dans le cas ou le client cherche la page du site b2b.wt15.ephec-ti.be, le reverse proxy va transmettre la requête au serveur ayant l'ip 51.255.40.21 sur le port 8080.L'option Listen 80 déterminera sur quel port le reverse doit écouter.
 Dans le cas d'intra.wt15.ephec-ti.be seul le terminal ayant l'ip 193.190.65.65 pourra s'y connecter les autres n'y auront pas accès.
-![](https://github.com/loicpez/Admin_reseau/blob/master/IMG-WIKI/img-wiki-reverse.png)
 
+    server {
+            listen   80;
+            server_name  www.wt15.ephec-ti.be;
 
+            location / {
+                    proxy_pass         http://51.255.40.21/;
+            }
+    }
 
-
+    server {
+            listen   80;
+            server_name  b2b.wt15.ephec-ti.be;
+            location / {
+                proxy_pass         http://51.255.40.21:8080/;
+        }
+    }
+    server {
+            listen   80;
+            server_name  intra.wt15.ephec-ti.be;
+            location / {
+                allow 193.190.65.65;
+                deny all;
+                proxy_pass         http://51.255.42.254/;
+            }
+    }
 
 
 #MAIL
