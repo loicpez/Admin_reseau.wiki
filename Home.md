@@ -129,7 +129,7 @@ Dans le cas d'intra.wt15.ephec-ti.be seul le terminal ayant l'ip 193.190.65.65 p
 
 ##PEPS
 
-Installation guide
+###Installation guide
 The deployment of a single PEPS server is made easy with Docker. You should have your server up and running in 30 minutes. PEPS uses technologies that can scale up, but this will require some more work or you can contact our company.
 
 Docker containers
@@ -150,14 +150,15 @@ echo YOUR_DOMAIN_NAME > domain
 ### Build the containers
 make build
 make certificate # or install existing certificates server.key and server.crt
-# Run the containers
+### Run the containers
 make run
 To later stop, start and remove containers, you can use:
 
 make stop
 make start
 make rm
-System Configuration
+
+###System Configuration
 
 PEPS runs by default using HTTPS. The only major pre-requisites are that you should have installed server.crt and server.key in the $(PEPS_ETC) directory (by default /etc/peps) which is shared by several containers. If you want to start quickly with a self-signed certificate, type:
 
