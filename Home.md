@@ -3,7 +3,7 @@
 * Serveur web statique
 * Serveur web dynamique
 
-![architecture](http://img15.hostingpics.net/pics/256402domaineWT15schmas1.png)
+![](https://github.com/loicpez/Admin_reseau/blob/master/IMG-WIKI/schemas-final-VPS.png)
 
 # Site WEB
 Pour ce qui est de la configuration d'un site web dynamique, il y a 3 services qui ont du être installé : 
