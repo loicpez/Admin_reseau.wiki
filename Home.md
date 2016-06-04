@@ -22,7 +22,12 @@ ensuite on a exécuté le run :
     docker run -p 8080:80 -v /var/www/html:/usr/share/nginx/www --name webserver1 -d webserver1
 
 dans cette commande run, nous montons un volume partagé avec le container et son hôte. Le dossier /var/www/html du vps contiendra alors le fichier index.php qui sera chargé par défaut.
-    
+Pour finir il a fallu insérer des données dans la base de donnée via la commande mysql :  
+
+    mysql -u wordpress -h 172.17.0.3 -p wordpress < madb.sql 
+
+-u reprend le nom d'utilisateur, -h l'hote sur lequel on exporte les données(ici ce sera l'ip de notre container docker) et -p représente le nom de la base de donnée. A la suite de cette commande il faudra insérer son mot de passe.
+Il ne reste plus qu'à insérer dans le répertoire /var/www/html des scripts HTML et PHP pour l'affichage des données.
 
 # VOIP
 
@@ -215,7 +220,16 @@ Dans le cas d'intra.wt15.ephec-ti.be seul le terminal ayant l'ip 193.190.65.65 p
             }
     }
 
+###Firewall
+Il est vivement conseillé d'ajouter un firewall couplé au VPS, pour ma part je conseille fail2ban pour sa popularité. Si l'on veut juste le service par défaut de fail2ban aucune configuration n'est nécessaire. Cependant quelque services qu'il nous offre mérite le détour, comme celle montré si dessous : 
 
+     [DEFAULT]
+     ignoreip = 127.0.0.1 8.8.8.8
+     findtime = 3600
+     bantime = 86400 
+
+ignoreip détermine les terminaux pour lequel fail2ban ne doit pas effectuer de controle (utile d'inserer sa propre ip lorsqu'on configure un serveur disposant de fail2ban), la valeur de findtime définit la fréquence à laquelle les fichiers de log sont analysés, et le bantime simplement le temps de ban des vilains / poissons rouges. Il est conseillé de toujours avoir un bantime toujours plus grand qu'un findtime pour des raisons de performances.
+      
 #MAIL
 
 ##PEPS
