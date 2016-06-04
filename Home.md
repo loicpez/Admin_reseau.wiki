@@ -78,11 +78,12 @@ le groupe employe aura tout les droits sur le fichier employe
 
     chown root:employe /shared_files/employe 
 
+ droit necessaire sur le fichier employe pour écrire/lire
 
     chmod 755 /shared_files/employe 
 
-    smbpasswd -a comptable = integre l'utilisateur courant comptable comme utilisateur samba.
 
+    smbpasswd -a comptable
     smbclient //51.255.42.254/comptable -U comptable_test = on se connectera au répertoire comptable via l'user comptable_test
 
     put 'chemin¥nom_fichier' = envoyer un fichier
