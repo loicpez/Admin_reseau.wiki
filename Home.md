@@ -167,7 +167,7 @@ To build the Docker containers and run on a Docker instance, just type:
 
 #### Build the containers
     make build
-make certificate # or install existing certificates server.key and server.crt
+    make certificate # or install existing certificates server.key and server.crt
 #### Run the containers
     make run
 To later stop, start and remove containers, you can use:
