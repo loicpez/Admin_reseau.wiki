@@ -18,7 +18,7 @@ docker run --name deb_asterisk3 -p 5060:5060/tcp -p 5060:5060/udp -tdi asterisk/
 
 
 ##users.conf // fichier comprenant l'ensemble des utilisateurs 
-//le template permettra de déterminer tout les options communes entre les utilisateurs, le contexte sera repris dans le fichier extensions.conf qu'on parlera par la suite, le chiffre (pas nécesseraiment un nombre mais c'est conseillé) entre crochet sera le numéro de l'utilsateur en question.
+Le template permettra de déterminer tout les options communes entre les utilisateurs, le contexte sera repris dans le fichier extensions.conf qu'on parlera par la suite, le chiffre (pas nécesseraiment un nombre mais c'est conseillé) entre crochet sera le numéro de l'utilsateur en question.
 [template](!)
 type=friend
 dtmfmode=rfc2833
@@ -39,8 +39,8 @@ username = secretaire-test
 secret=secret
 context = secretary
 
-## extensions.conf // surement le fichier principal, ce sera le fichier qui détermina que faire lors d'un appel d'un utilisateur 
-// dans l'exemple si dessous,lorsqu'un utilisateur héritant du contexte work va taper le numéro 6xxx (que se soit 6001,6002...) il appellera => Dial() le numéro SIP correspondant => SI/{EXTEN} et si après 20 seconde personne ne décroche , il passera à l'étape 2 ou il tombera sur la boite mail de l'utilisateur en question => VoiceMail(${EXTEN}@work) ayant comme contexte work dans ce cas précis.
+## extensions.conf // le fichier principal d'asterisk, ce sera le fichier qui détermina que faire lors d'un appel d'un utilisateur 
+Dans l'exemple si dessous,lorsqu'un utilisateur héritant du contexte work va taper le numéro 6xxx (que se soit 6001,6002...) il appellera => Dial() le numéro SIP correspondant => SI/{EXTEN} et si après 20 seconde personne ne décroche , il passera à l'étape 2 ou il tombera sur la boite mail de l'utilisateur en question => VoiceMail(${EXTEN}@work) ayant comme contexte work dans ce cas précis.
 [work]
 include => comptable
 
@@ -68,7 +68,7 @@ asterisk -cvvvvvvvvvvr
 
 
 #SAMBA
-
+Serveur permettant le partage de fichier entre plusieurs entités, permet le partage de fichier entre machines Windows et Linux.
 tester si la syntaxte du fichier smb.conf est correct: testparm /etc/samba/smb.conf 
 
 Il faut disposer d'utilisateurs et de groupes existant pour la suite des commandes. dans notre cas il y aura trois utilisateurs employe_test, comptable_test, directeur_test ainsi que deux groupes employe et comptable ou directeur sera dans les deux groupes.
@@ -87,37 +87,39 @@ get 'chemin ¥nom_fichier'= récupérer un fichier
 
 #DNS
 
-commande docker run
+##commande docker run
 docker run -tdi --name srv_dns -p 54:54 /udp -p 80:80 /tcp ubuntu
 
-#named.conf.local
-// ici on déterminera sur quel fichier de zone le serveur DNS SOA aura autorité, dans ce cas le fichier sera zone.wt15.ephec-ti.be
+##named.conf.local
+ici on déterminera sur quel fichier de zone le serveur DNS SOA aura autorité, dans ce cas le fichier sera zone.wt15.ephec-ti.be
 
 zone "wt15.ephec-ti.be" IN {
 type master;
 file "/etc/bind/zone.wt15.ephec-ti.be";
 };
 
-#zone.wt15.ephec-ti.be
-// Tout d'abord on va déclarer le nom de domaine $ORIGIN wt15.ephec-ti.be. (ne pas oublié le . a la fin, tres important)
+##zone.wt15.ephec-ti.be
+ Tout d'abord on va déclarer le nom de domaine $ORIGIN wt15.ephec-ti.be. (ne pas oublié le . a la fin, tres important)
  le serveur SOA dans notre cas ici sera server-dns (qui sera suivi du nom de domaine),  
 On va ensuite s'attaquer au Ressource-Record, toujours commencer par la déclaration du NS (=> @ IN NS server-dns.wt15.ephec-ti.be) pour ensuite lui attacher un glue record (=> server-dns IN  A 51.255.42.240 )
 Après on s'attaquera aux machines héritant du nom de domaine, www B2B et intra étant des serveurs web, on va d'abord rediriger les requêtes vers le reverse proxy étant sur le même serveur que le DNS d'ou l'utilisation d'un CNAME (www     IN CNAME server-dns équivaudra à www IN  A 51.255.42.240)
 Et pour finir on déclarera le mail, on commence par faire un Ressource-Record de type A pour déterminer l'IP du mail pour ensuite mettre un RR de type MX pour le définir comme étant un mail.
  
-$ORIGIN wt15.ephec-ti.be.
-@      IN     SOA   server-dns.wt15.ephec-ti.be. aymericb27.hotmail.com. (
-            2016030915
-            21600
-            3600
-            604800
-            3600 )
-@     IN     NS    server-dns.wt15.ephec-ti.be.
-server-dns IN  A     51.255.42.240
-www     IN     CNAME  server-dns
-b2b     IN     CNAME  server-dns
-intra   IN     CNAME  server-dns
-mail.wt15.ephec-ti.be.     IN   A   51.255.42.254
-wt15.ephec-ti.be.     IN   MX  10 mail.wt15.ephec-ti.be.
+![](https://github.com/loicpez/Admin_reseau/blob/mission1/fich_zone_dns.png)
+
+##commande vérification 
+dig -x www.wt15.ephec-ti.be -> doit renvoyer l'adresse ip du résolveur avec comme serveur-dns l'ip de celui qu'on a configuré 
+named-checkconf /etc/bind/named.conf -> vérifie la syntaxe fichier de conf
+named-checkzone wt15.ephec-ti.be /etc/bind/zones.wt15.ephec-ti.be -> vérifie la syntaxe du fichier de zone avec en premier paramètre le nom du domaine et en deuxième l'emplacement du fichier de zone 
 
 #Reverse-Proxy
+il aura un rôle de gare de triage, les clients vont lui envoyer des requêtes pour obtenir une page web à partir d'un nom de domaine bien précis, et celui-ci va transmettre les requètes sur l'IP/port correspondant.Attention la syntaxe utilisé ici est réservé pour nginx, un service apache aura une syntaxe différente par exemple.
+Il est nécessaire d'indiquer dans le fichier /etc/nginx/nginx.conf le désir de faire de nginx un reverse proxy pour cela il faudra ajouter deux includes dans la section HTTP:
+http{
+    include /etc/nginx/conf.d/*.conf;
+    include /etc/nginx/sites-enabled/*;
+} 
+la syntaxe des fichiers dans conf.d étant assez lourde, je n'expliquerai pas d'avantage. Passons plutôt aux fichiers se trouvant dans le répertoire sites/enabled (pour ma part j'ai juste modifié le fichier default).
+Dans le cas ou le client cherche la page du site b2b.wt15.ephec-ti.be, le reverse proxy va transmettre la requête au serveur ayant l'ip 51.255.40.21 sur le port 8080.L'option Listen 80 déterminera sur quel port le reverse doit écouter.
+Dans le cas d'intra.wt15.ephec-ti.be seul le terminal ayant l'ip 193.190.65.65 pourra s'y connecter les autres n'y auront pas accès.
+![](https://github.com/loicpez/Admin_reseau/blob/mission1/fich_reverse.png)
