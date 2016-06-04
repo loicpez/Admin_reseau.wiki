@@ -29,15 +29,15 @@ Le template permettra de déterminer tout les options communes entre les utilisa
 
     [6001](template)
     host= dynamic
-    fullname = ouvrier-test
-    username = ouvrier-test
+    fullname = ouvrier
+    username = ouvrier
     secret=secret
     context = work
 
     [8000](template)
     host=dynamic
-    fullname = secretaire-test
-    username = secretaire-test
+    fullname = secretaire
+    username = secretaire
     secret=secret
     context = secretary
 
