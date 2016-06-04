@@ -97,26 +97,43 @@ Dans l'exemple si dessous,lorsqu'un utilisateur héritant du contexte work va ta
 
 
 #SAMBA
-Serveur permettant le partage de fichier entre plusieurs entités, permet le partage de fichier entre machines Windows et Linux.
-tester si la syntaxte du fichier smb.conf est correct: testparm /etc/samba/smb.conf 
+Serveur permettant le partage de fichier entre plusieurs entités, permet entre autre le partage de fichier entre machines Windows et Linux.
+Le fichier de config principal sera /etc/samba/smb.conf, en voila un aperçu
+    [global]
+    workgroup = wt15_samba
+    server string = srv_samba_wt15
+    map to guest = Bad User
+    obey pam restrictions = Yes
+    invalid users = root
+    security = User
+    os level = 65
+    domain master = no
+    local master = yes
+    [employe]
+    comment = Dossier employé
+    path = /shared_files/employe
+    guest ok = yes
+    valid users = employe_test,directeur_test
+    browseable = yes
+    read only = yes
+    write list = directeur_test
 
-Il faut disposer d'utilisateurs et de groupes existant pour la suite des commandes. dans notre cas il y aura trois utilisateurs employe_test, comptable_test, directeur_test ainsi que deux groupes employe et comptable ou directeur sera dans les deux groupes.
-
-le groupe employe aura tout les droits sur le fichier employe
+Dans l'exemple ci-dessus on disposera d'un contexte employe ou le répertoire partagée se situera dans /shared_files/employe, avec comme seuls utilisateurs pouvant se connecter employe_test et directeur_test, tout les utilisateurs ne pourront pas écrire dedans(read only = yes) excepté le directeur_test(write list). Mais avant de commencer toute manipulation, il est primordial de disposer d'utilisateur et de groupe linux. 
+Les groupes devront disposer de droit sur un dossier bien définis, libre à vous de choisir se que l'ensemble du groupe pourront ou non faire sur ce dossier. Dans l'exemple ci-dessous le groupe employe aura tout les droits sur le répertoire shared_files/employe.
 
     chown root:employe /shared_files/employe 
 
- droit necessaire sur le fichier employe pour écrire/lire
+Il faut ensuite déterminer les droit necessaire sur le fichier employe pour écrire/lire
 
     chmod 755 /shared_files/employe 
 
- integre l'utilisateur courant comptable comme utilisateur samba.
+Maintenant que l'on dispose d'une zone de partage, on va pouvoir ajouter des utilisateurs dans Samba (attention dans cette exemple employer_1 est un utilisateur linux associé au groupe employe)
 
-    smbpasswd -a comptable
+    smbpasswd -a employer_1
 
-on se connectera au répertoire comptable via l'user comptable_test
+Et maintenant on connecte au serveur SAMBA ayant comme IP 51.255.42.254 sur le répertoire partagée employe via l'utilisateur employer_1, il faudra par après insérer le mot de passe de l'utilisateur.
 
-    smbclient //51.255.42.254/comptable -U comptable_test 
+    smbclient //51.255.42.254/employe -U employe_1
 
 envoyer un fichier sur le serveur de partage 
 
@@ -125,6 +142,11 @@ envoyer un fichier sur le serveur de partage
 récupérer un fichier sur le serveur de partage
 
     get 'chemin ¥nom_fichier'
+
+tester si la syntaxte du fichier smb.conf est correct
+
+    testparm /etc/samba/smb.conf 
+
 
 
 
