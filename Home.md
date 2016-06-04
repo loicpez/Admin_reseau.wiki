@@ -10,17 +10,22 @@ Pour ce qui est de la configuration d'un site web dynamique, il y a 3 services q
 - un serveur nginx pour faire tourner le site
 - un service php afin de permettre a nginx de communiquer avec la base de donnée
 - un service wordpress installé directement sur le serveur 
-Autant Nous faciliter la vie, voici le lien d'un Dockerfile permettant de build une image préfaite pour l'environnement d'un site web dynamique :
-https://github.com/loicpez/Admin_reseau/blob/master/docker-wordpress-nginx/Dockerfile
+Autant Nous faciliter la vie, voici le lien d'un github comprenant toute les informations pour la configuration basique d'un serveur dynamique, disposant d'un Dockerfile étant notre futur image et d'un fichier start.sh ou l'on pourra insérer nos propre paramètres de DB (nom de la DB, password, user):
+https://github.com/eugeneware/docker-wordpress-nginx
+
 voici la commande du built : 
 
-    docker build -t="webserver1" .
+     docker build -t="webserver1" .
 
 ensuite on a lancé un container via l'image  : 
 
     docker run -p 8080:80 -v /var/www/html:/usr/share/nginx/www --name webserver1 -d webserver1
 
-Maintenant il a fallu restaurer wordpress
+Maintenant il a fallu instaurer les bons paramètres dans wordpress, pour cela il faut se connecter au container via : 
+
+    sudo docker exec -i -t "webserver1" /bin/bash
+
+    
 
 # VOIP
 
