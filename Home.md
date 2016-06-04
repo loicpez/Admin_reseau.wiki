@@ -105,7 +105,7 @@ On va ensuite s'attaquer au Ressource-Record, toujours commencer par la déclara
 Après on s'attaquera aux machines héritant du nom de domaine, www B2B et intra étant des serveurs web, on va d'abord rediriger les requêtes vers le reverse proxy étant sur le même serveur que le DNS d'ou l'utilisation d'un CNAME (www     IN CNAME server-dns équivaudra à www IN  A 51.255.42.240)
 Et pour finir on déclarera le mail, on commence par faire un Ressource-Record de type A pour déterminer l'IP du mail pour ensuite mettre un RR de type MX pour le définir comme étant un mail.
  
-![](https://github.com/loicpez/Admin_reseau/blob/mission1/fich_zone_dns.png)
+![](https://github.com/loicpez/Admin_reseau/blob/master/IMG-WIKI/img-wiki-DNS.png)
 
 ##commande vérification 
 dig -x www.wt15.ephec-ti.be -> doit renvoyer l'adresse ip du résolveur avec comme serveur-dns l'ip de celui qu'on a configuré 
@@ -122,8 +122,7 @@ http{
 la syntaxe des fichiers dans conf.d étant assez lourde, je n'expliquerai pas d'avantage. Passons plutôt aux fichiers se trouvant dans le répertoire sites/enabled (pour ma part j'ai juste modifié le fichier default).
 Dans le cas ou le client cherche la page du site b2b.wt15.ephec-ti.be, le reverse proxy va transmettre la requête au serveur ayant l'ip 51.255.40.21 sur le port 8080.L'option Listen 80 déterminera sur quel port le reverse doit écouter.
 Dans le cas d'intra.wt15.ephec-ti.be seul le terminal ayant l'ip 193.190.65.65 pourra s'y connecter les autres n'y auront pas accès.
-![](https://github.com/loicpez/Admin_reseau/blob/mission1/fich_reverse.png)
-
+![](https://github.com/loicpez/Admin_reseau/blob/master/IMG-WIKI/img-wiki-reverse.png)
 
 #MAIL
 
