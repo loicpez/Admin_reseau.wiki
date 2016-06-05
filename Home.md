@@ -33,7 +33,7 @@ Pour finir il a fallu insérer des données dans la base de donnée via la comma
 
 -u reprend le nom d'utilisateur, -h l'hote sur lequel on exporte les données(ici ce sera l'ip de notre container docker) et -p représente le nom de la base de donnée. A la suite de cette commande il faudra insérer son mot de passe.
 Il ne reste plus qu'à insérer dans le répertoire /var/www/html des scripts HTML et PHP pour l'affichage des données.
-une commande bien utile pour ce genre de container sans OS est de pouvoir rentrer dans celui-ci (la commande équivaut à docker attach mais pour des container ne disposant pas d'OS).
+une commande bien utile pour ce genre de container sans OS est de pouvoir rentrer dans celui-ci dont voici(la commande équivaut à docker attach mais pour des container ne disposant pas d'OS).
 
     sudo docker exec -i -t "nom container" /bin/bash
 
@@ -100,8 +100,12 @@ Dans l'exemple si dessous,lorsqu'un utilisateur héritant du contexte work va ta
 
 
 #SAMBA
-Serveur permettant le partage de fichier entre plusieurs entités, permet entre autre le partage de fichier entre machines Windows et Linux.
-Le fichier de config principal sera /etc/samba/smb.conf, en voila un aperçu
+Serveur permettant le partage de fichier entre plusieurs entités, permet entre autre le partage de fichier entre machines Windows et Linux.Voici la commande run pour docker:
+
+    docker run --name cont_samba -tdi -p 139:139/tcp -p 445:445/tcp -p 137:137/udp -p 138:138/tcp ubuntu
+
+Le fichier de config principal sera /etc/samba/smb.conf, en voila un aperçu : 
+
      [global]
      workgroup = wt15_samba
      server string = srv_samba_wt15
@@ -121,8 +125,9 @@ Le fichier de config principal sera /etc/samba/smb.conf, en voila un aperçu
      read only = yes
      write list = directeur_test
  
-Dans l'exemple ci-dessus on disposera d'un contexte employe ou le répertoire partagée se situera dans /shared_files/employe, avec comme seuls utilisateurs pouvant se connecter employe_test et directeur_test, tout les utilisateurs ne pourront pas écrire dedans(read only = yes) excepté le directeur_test(write list). Mais avant de commencer toute manipulation, il est primordial de disposer d'utilisateur et de groupe linux. 
-Les groupes devront disposer de droit sur un dossier bien définis, libre à vous de choisir se que l'ensemble du groupe pourront ou non faire sur ce dossier. Dans l'exemple ci-dessous le groupe employe aura tout les droits sur le répertoire shared_files/employe.
+la structure de SAMBA se fait via des contextes, il existe un contexte "mère" nommée global énoncant les options de base du serveur (nom du workgroup,utilisateur indésirable...).Tout les autres contextes disposeront d'un répertoire partagée déterminée par le path. Ces contextes pourront spécifier quels utilisateurs pourront accéder au dossier de partage, ils disposeront aussi de plusieurs options définissant les droits d'accès des utilisateurs. Dans l'exemple ci-dessus le contexte employe autorisera les utilisateurs employe_test et directeur_test a s'y connecter (valid users),aucun des utilisateurs ne pourra écrire dans le dossier (read only = yes) mise à part directeur_test (write list).  
+Maintenant qu'on a nos contextes, il est primordial de disposer d'utilisateur et de groupe linux qui pourront être associé à des utilisateurs SAMBA. 
+Les groupes devront disposer de droit sur le dossier du contexte qu'on souhaite associé à celui-ci, libre à vous de choisir se que l'ensemble du groupe pourront ou non faire sur ce dossier. Dans l'exemple ci-dessous le groupe employe aura tout les droits sur le répertoire shared_files/employe.
 
     chown root:employe /shared_files/employe 
 
