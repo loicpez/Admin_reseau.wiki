@@ -272,7 +272,7 @@ ignoreip détermine les terminaux pour lequel fail2ban ne doit pas effectuer de 
 
 ##PEPS
 ###Fonctionnement
-
+![](https://github.com/loicpez/Admin_reseau/blob/master/IMG-WIKI/tumblr_nrfph5vV9w1uac0qwo1_1280.png)
 ###Installation guide
 The deployment of a single PEPS server is made easy with Docker. You should have your server up and running in 30 minutes. PEPS uses technologies that can scale up, but this will require some more work or you can contact our company.
 
