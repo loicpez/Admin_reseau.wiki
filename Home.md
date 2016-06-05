@@ -33,6 +33,7 @@ Pour finir il a fallu insérer des données dans la base de donnée via la comma
 
 -u reprend le nom d'utilisateur, -h l'hote sur lequel on exporte les données(ici ce sera l'ip de notre container docker) et -p représente le nom de la base de donnée. A la suite de cette commande il faudra insérer son mot de passe.
 Il ne reste plus qu'à insérer dans le répertoire /var/www/html des scripts HTML et PHP pour l'affichage des données.
+
 une commande bien utile pour ce genre de container sans OS est de pouvoir rentrer dans celui-ci dont voici(la commande équivaut à docker attach mais pour des container ne disposant pas d'OS).
 
     sudo docker exec -i -t "nom container" /bin/bash
