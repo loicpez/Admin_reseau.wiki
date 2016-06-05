@@ -1,7 +1,10 @@
-**Projet d'administration réseau, première mission:**
+**Projet d'administration réseau :**
 * Serveur DNS
 * Serveur web statique
 * Serveur web dynamique
+* Serveur VOiP
+* Service SAMBA
+* Serveur Mail
 
 ![](https://github.com/loicpez/Admin_reseau/blob/master/IMG-WIKI/SCHEMA-FINAL.png?raw=true)
 
