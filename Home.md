@@ -9,16 +9,16 @@
 ![](https://github.com/loicpez/Admin_reseau/blob/master/IMG-WIKI/SCHEMA-FINAL.png?raw=true)
 
 # Site WEB
-Pour ce qui est de la configuration d'un site web dynamique, il y a 3 services qui ont du être installé : 
-- un serveur nginx pour faire tourner le site.
-- un service php afin de permettre a nginx de communiquer avec la base de donnée.
+Pour ce qui est de la configuration d'un site web dynamique, il y a 3 services qui ont du être installés : 
+- un serveur Nginx pour faire tourner le site.
+- un service php afin de permettre à Nginx de communiquer avec la base de donnée.
 - un service wordpress installé directement sur le serveur.
 
-Voici le lien d'un github comprenant toute les informations pour la configuration basique d'un serveur dynamique, disposant d'un Dockerfile étant notre futur image et d'un fichier start.sh ou l'on pourra insérer nos propre paramètres de DB (nom de la DB, password, user):
+Voici le lien d'un github comprenant toute les informations pour la configuration basique d'un serveur dynamique, disposant d'un Dockerfile étant notre futur image et d'un fichier start.sh ou l'on pourra insérer nos propres paramètres de DB (nom de la DB, password, user):
 
 https://github.com/eugeneware/docker-wordpress-nginx
 
-quand tout les bon paramètres ont été insérés, il a fallu le build : 
+quand tous les bons paramètres ont été insérés, il a fallu le build : 
 
      docker build -t="webserver1" .
 
@@ -31,10 +31,10 @@ Pour finir il a fallu insérer des données dans la base de donnée via la comma
 
     mysql -u wordpress -h 172.17.0.3 -p wordpress < madb.sql 
 
--u reprend le nom d'utilisateur, -h l'hote sur lequel on exporte les données(ici ce sera l'ip de notre container docker) et -p représente le nom de la base de donnée. A la suite de cette commande il faudra insérer son mot de passe.
+-u reprend le nom d'utilisateur, -h l'hote sur lequel on exporte les données (ici l'ip de notre container docker en l'occurence) et -p représente le nom de la base de donnée. A la suite de cette commande il faudra insérer son mot de passe.
 Il ne reste plus qu'à insérer dans le répertoire /var/www/html des scripts HTML et PHP pour l'affichage des données.
 
-une commande bien utile pour ce genre de container sans OS est de pouvoir rentrer dans celui-ci dont voici la syntaxe(la commande équivaut à docker attach mais pour des container ne disposant pas d'OS).
+Ce container n'ayant pas été créé avec  /bin/bash, il faudra utiliser un docker exec afin d'ouvrir une nouvelle invite de commande dans le container en cours d'exécution.
 
     sudo docker exec -i -t "nom container" /bin/bash
 
@@ -51,7 +51,7 @@ https://doc.ubuntu-fr.org/asterisk
 
 #### users.conf 
 Fichier comprenant l'ensemble des utilisateurs 
-Le template permettra de déterminer tout les options communes entre les utilisateurs, le contexte sera repris dans le fichier extensions.conf qu'on parlera par la suite, le chiffre (pas nécesseraiment un nombre mais c'est conseillé) entre crochet sera le numéro de l'utilsateur en question.
+Le template permettra de déterminer toutes les options communes entre les utilisateurs, le contexte sera repris dans le fichier extensions.conf dont on parlera par la suite, le chiffre (pas nécessairement un nombre mais c'est conseillé) entre crochet sera le numéro de l'utilisateur en question.
     
     [template](!)
     type=friend
@@ -74,8 +74,8 @@ Le template permettra de déterminer tout les options communes entre les utilisa
     context = secretary
 
 #### extensions.conf 
-C'est le fichier de configuration principal d'asterisk, il détermina que faire lors d'un appel d'un utilisateur. 
-Dans l'exemple si dessous,lorsqu'un utilisateur héritant du contexte work va taper le numéro 6xxx (que se soit 6001,6002...) il appellera => Dial() le numéro SIP correspondant => SI/{EXTEN} et si après 20 seconde personne ne décroche , il passera à l'étape 2 ou il tombera sur la boite mail de l'utilisateur en question => VoiceMail(${EXTEN}@work) ayant comme contexte work dans ce cas précis.
+C'est le fichier de configuration principal d'asterisk, il déterminera que faire lors d'un appel d'un utilisateur. 
+Dans l'exemple ci-dessous,lorsqu'un utilisateur héritant du contexte work va taper le numéro 6xxx (que se soit 6001,6002...) il appellera => Dial() le numéro SIP correspondant => SI/{EXTEN} et si après 20 secondes personne ne décroche , il passera à l'étape 2 ou il tombera sur la boite mail de l'utilisateur en question => VoiceMail(${EXTEN}@work) ayant comme contexte work dans ce cas précis.
 
     [work]
     include => comptable
@@ -101,7 +101,7 @@ Dans l'exemple si dessous,lorsqu'un utilisateur héritant du contexte work va ta
 
 
 #SAMBA
-Serveur permettant le partage de fichier entre plusieurs entités, permet entre autre le partage de fichier entre machines Windows et Linux.Voici la commande run pour docker:
+Serveur permettant le partage de fichiers entre plusieurs entités, permet entre autre le partage de fichiers entre machines Windows et Linux. Voici la commande run pour docker:
 
     docker run --name cont_samba -tdi -p 139:139/tcp -p 445:445/tcp -p 137:137/udp -p 138:138/tcp ubuntu
 
@@ -126,13 +126,14 @@ Le fichier de config principal sera /etc/samba/smb.conf, en voila un aperçu :
      read only = yes
      write list = directeur_test
  
-la structure de SAMBA se fait via des contextes, il existe un contexte "mère" nommée global énoncant les options de base du serveur (nom du workgroup,utilisateur indésirable...).Tout les autres contextes disposeront d'un répertoire partagée déterminée par le path. Ces contextes pourront spécifier quels utilisateurs pourront accéder au dossier de partage, ils disposeront aussi de plusieurs options définissant les droits d'accès des utilisateurs. Dans l'exemple ci-dessus le contexte employe autorisera les utilisateurs employe_test et directeur_test a s'y connecter (valid users),aucun des utilisateurs ne pourra écrire dans le dossier (read only = yes) mise à part directeur_test (write list).  
-Maintenant qu'on a nos contextes, il est primordial de disposer d'utilisateur et de groupe linux qui pourront être associé à des utilisateurs SAMBA. 
-Les groupes devront disposer de droit sur le dossier du contexte qu'on souhaite associé à celui-ci, libre à vous de choisir se que l'ensemble du groupe pourront ou non faire sur ce dossier. Dans l'exemple ci-dessous le groupe employe aura tout les droits sur le répertoire shared_files/employe.
+La structure de SAMBA se fait via des contextes, il existe un contexte "mère" nommé global énoncant les options de base du serveur (nom du workgroup,utilisateur indésirable...). 
+Tous les autres contextes disposeront d'un répertoire partagé déterminé par le path. Ces contextes pourront spécifier quels utilisateurs pourront accéder au dossier de partage, ils disposeront aussi de plusieurs options définissant les droits d'accès des utilisateurs. Dans l'exemple ci-dessus le contexte employe autorisera les utilisateurs employe_test et directeur_test à s'y connecter (valid users), aucun des utilisateurs ne pourra écrire dans le dossier (read only = yes) mise à part directeur_test (write list).  
+Maintenant qu'on a nos contextes, il est primordial de disposer d'utilisateurs et de groupe Linux qui pourront être associés à des utilisateurs SAMBA. 
+Les groupes devront disposer de droits sur le dossier du contexte qu'on souhaite associer à celui-ci, libre à vous de choisir ce que l'ensemble du groupe pourra faire ou non sur ce dossier. Dans l'exemple ci-dessous le groupe employe aura tous les droits sur le répertoire shared_files/employe.
 
     chown root:employe /shared_files/employe 
 
-Il faut ensuite déterminer les droit necessaire sur le fichier employe pour écrire/lire
+Il faut ensuite déterminer les droits nécessaire sur le fichier employe pour écrire/lire
 
     chmod 755 /shared_files/employe 
 
@@ -140,7 +141,7 @@ Maintenant que l'on dispose d'une zone de partage, on va pouvoir ajouter des uti
 
     smbpasswd -a employer_1
 
-Et maintenant on connecte au serveur SAMBA ayant comme IP 51.255.42.254 sur le répertoire partagée employe via l'utilisateur employer_1, il faudra par après insérer le mot de passe de l'utilisateur.
+Et maintenant on se connecte au serveur SAMBA ayant comme IP 51.255.42.254 sur le répertoire partagée employe via l'utilisateur employer_1, il faudra par après insérer le mot de passe de l'utilisateur.
 
     smbclient //51.255.42.254/employe -U employe_1
 
@@ -152,7 +153,7 @@ récupérer un fichier sur le serveur de partage
 
     get 'chemin ¥nom_fichier'
 
-tester si la syntaxte du fichier smb.conf est correct
+et tester si la syntaxe du fichier smb.conf est correcte
 
     testparm /etc/samba/smb.conf 
 
@@ -182,10 +183,10 @@ Ici, on déterminera sur quel fichier de zone le serveur DNS SOA aura autorité.
     };
 
 ####zone.wt15.ephec-ti.be
-Tout d'abord on va déclarer le nom de domaine $ORIGIN wt15.ephec-ti.be. (ne pas oublié le . a la fin, tres important)
-le serveur SOA dans notre cas ici sera server-dns (qui sera suivi du nom de domaine),  
+Tout d'abord on va déclarer le nom de domaine $ORIGIN wt15.ephec-ti.be. (ne pas oublier le "." à la fin, il est très important).
+Le serveur SOA dans notre cas ici sera server-dns (qui sera suivi du nom de domaine).  
 On va ensuite s'attaquer au Ressource-Record, toujours commencer par la déclaration du NS (=> @ IN NS server-dns.wt15.ephec-ti.be) pour ensuite lui attacher un glue record (=> server-dns IN  A 51.255.42.240 )
-Après on s'attaquera aux machines héritant du nom de domaine, www B2B et intra étant des serveurs web, on va d'abord rediriger les requêtes vers le reverse proxy étant sur le même serveur que le DNS d'ou l'utilisation d'un CNAME (www     IN CNAME server-dns équivaudra à www IN  A 51.255.42.240)
+Après on s'attaquera aux machines héritant du nom de domaine, www B2B et intra étant des serveurs web, on va d'abord rediriger les requêtes vers le reverse proxy étant sur le même VPS que le DNS d'où l'utilisation d'un CNAME (www     IN CNAME server-dns équivaudra à www IN  A 51.255.42.240)
 Et pour finir on déclarera le mail, on commence par faire un Ressource-Record de type A pour déterminer l'IP du mail pour ensuite mettre un RR de type MX pour le définir comme étant un mail.
  
     $ORIGIN wt15.ephec-ti.be.
@@ -231,14 +232,14 @@ vérifie la syntaxe du fichier de zone avec en premier paramètre le nom du doma
 
 
 #Reverse-Proxy
-il aura un rôle de gare de triage, les clients vont lui envoyer des requêtes pour obtenir une page web à partir d'un nom de domaine bien précis, et celui-ci va transmettre les requètes sur l'IP/port correspondant.Attention la syntaxe utilisé ici est réservé pour nginx, un service apache aura une syntaxe différente par exemple.
-Il est nécessaire d'indiquer dans le fichier /etc/nginx/nginx.conf le désir de faire de nginx un reverse proxy pour cela il faudra ajouter deux includes dans la section HTTP:
+Il aura un rôle de gare de triage, les clients vont lui envoyer des requêtes pour obtenir une page web à partir d'un nom de domaine bien précis, et celui-ci va transmettre les requêtes sur l'IP/port correspondant. Attention la syntaxe utilisée ici est réservé pour Nginx, un service apache aura une syntaxe différente par exemple.
+Il est nécessaire d'indiquer dans le fichier /etc/nginx/nginx.conf le désir de faire de Nginx un reverse proxy et pour cela il faudra ajouter deux includes dans la section HTTP:
 http{
     include /etc/nginx/conf.d/*.conf;
     include /etc/nginx/sites-enabled/*;
 } 
-la syntaxe des fichiers dans conf.d étant assez lourde, je n'expliquerai pas d'avantage. Passons plutôt aux fichiers se trouvant dans le répertoire sites/enabled (pour ma part j'ai juste modifié le fichier default).
-Dans le cas ou le client cherche la page du site b2b.wt15.ephec-ti.be, le reverse proxy va transmettre la requête au serveur ayant l'ip 51.255.40.21 sur le port 8080.L'option Listen 80 déterminera sur quel port le reverse doit écouter.
+La syntaxe des fichiers dans conf.d étant assez lourde, je ne me pencherai pas d'avantage dessus. Passons plutôt aux fichiers se trouvant dans le répertoire sites/enabled (pour ma part j'ai juste modifié le fichier default).
+Dans le cas ou le client cherche la page du site b2b.wt15.ephec-ti.be, le Reverse Proxy va transmettre la requête au serveur ayant l'ip 51.255.40.21 sur le port 8080.L'option Listen 80 déterminera sur quel port le Reverse doit écouter.
 Dans le cas d'intra.wt15.ephec-ti.be seul le terminal ayant l'ip 193.190.65.65 pourra s'y connecter les autres n'y auront pas accès.
 
     server {
@@ -268,14 +269,14 @@ Dans le cas d'intra.wt15.ephec-ti.be seul le terminal ayant l'ip 193.190.65.65 p
     }
 
 ###Firewall
-Il est vivement conseillé d'ajouter un firewall couplé au VPS, pour ma part je conseille fail2ban pour sa popularité. Si l'on veut juste le service par défaut de fail2ban aucune configuration n'est nécessaire. Cependant quelque services qu'il nous offre mérite le détour, comme celle montré si dessous : 
+Il est vivement conseillé d'ajouter un firewall couplé au VPS, pour ma part je conseille fail2ban pour sa popularité. Si l'on veut juste le service par défaut de fail2ban aucune configuration n'est nécessaire. Cependant quelque services qu'il nous offre mérite le détour, comme celui montré si dessous : 
 
      [DEFAULT]
      ignoreip = 127.0.0.1 8.8.8.8
      findtime = 3600
      bantime = 86400 
 
-ignoreip détermine les terminaux pour lequel fail2ban ne doit pas effectuer de controle (utile d'inserer sa propre ip lorsqu'on configure un serveur disposant de fail2ban), la valeur de findtime définit la fréquence à laquelle les fichiers de log sont analysés, et le bantime simplement le temps de ban des vilains / poissons rouges. Il est conseillé de toujours avoir un bantime toujours plus grand qu'un findtime pour des raisons de performances.
+ignoreip détermine les terminaux pour lesquels fail2ban ne doit pas effectuer de contrôle (utile d’insérer sa propre ip lorsqu'on configure un serveur disposant de fail2ban), la valeur de findtime définit la fréquence à laquelle les fichiers de log sont analysés, et le bantime simplement le temps de ban des vilains / poissons rouges. Il est conseillé de toujours avoir un bantime plus grand qu'un findtime pour des raisons de performances.
       
 #MAIL
 
