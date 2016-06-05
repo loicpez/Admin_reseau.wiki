@@ -102,25 +102,25 @@ Dans l'exemple si dessous,lorsqu'un utilisateur héritant du contexte work va ta
 #SAMBA
 Serveur permettant le partage de fichier entre plusieurs entités, permet entre autre le partage de fichier entre machines Windows et Linux.
 Le fichier de config principal sera /etc/samba/smb.conf, en voila un aperçu
-    [global]
-    workgroup = wt15_samba
-    server string = srv_samba_wt15
-    map to guest = Bad User
-    obey pam restrictions = Yes
-    invalid users = root
-    security = User
-    os level = 65
-    domain master = no
-    local master = yes
-    [employe]
-    comment = Dossier employé
-    path = /shared_files/employe
-    guest ok = yes
-    valid users = employe_test,directeur_test
-    browseable = yes
-    read only = yes
-    write list = directeur_test
-
+     [global]
+     workgroup = wt15_samba
+     server string = srv_samba_wt15
+     map to guest = Bad User
+     obey pam restrictions = Yes
+     invalid users = root
+     security = User
+     os level = 65
+     domain master = no
+     local master = yes
+     [employe]
+     comment = Dossier employé
+     path = /shared_files/employe
+     guest ok = yes
+     valid users = employe_test,directeur_test
+     browseable = yes
+     read only = yes
+     write list = directeur_test
+ 
 Dans l'exemple ci-dessus on disposera d'un contexte employe ou le répertoire partagée se situera dans /shared_files/employe, avec comme seuls utilisateurs pouvant se connecter employe_test et directeur_test, tout les utilisateurs ne pourront pas écrire dedans(read only = yes) excepté le directeur_test(write list). Mais avant de commencer toute manipulation, il est primordial de disposer d'utilisateur et de groupe linux. 
 Les groupes devront disposer de droit sur un dossier bien définis, libre à vous de choisir se que l'ensemble du groupe pourront ou non faire sur ce dossier. Dans l'exemple ci-dessous le groupe employe aura tout les droits sur le répertoire shared_files/employe.
 
