@@ -145,6 +145,11 @@ Et maintenant on se connecte au serveur SAMBA ayant comme IP 51.255.42.254 sur l
 
     smbclient //51.255.42.254/employe -U employe_1
 
+monter un dossier partagée ( /shared_values représente le répertoire ou va etre installé le répertoire distant)
+
+    mount.cifs //51.255.42.254/employe /shared_values -o username=directeur_test
+
+
 envoyer un fichier sur le serveur de partage 
 
     put 'chemin¥nom_fichier' 
